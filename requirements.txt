@@ -1,0 +1,4 @@
+# run.py uses only the Python standard library. It shells out to ansible-playbook.
+# The playbook modules (apt, package, uri, find, copy, slurp) come from ansible-core,
+# which this package provides. Install the OpenSSH client separately.
+ansible>=9

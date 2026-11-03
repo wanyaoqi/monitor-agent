@@ -1,5 +1,5 @@
 # url of influxdb to store monitoring data
-influxdb_url: https://192.168.222.171:30086
+influxdb_url: https://192.168.222.171:30428
 
 # database name of influxdb
 influxdb_name: telegraf

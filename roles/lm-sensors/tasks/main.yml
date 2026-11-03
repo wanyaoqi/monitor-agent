@@ -45,12 +45,42 @@
     - lm_sensors_probe.rc | default(1) | int != 0
     - online_status | default(true) | bool
 
-- name: Detect sensors
+- name: Install kernel modules
   tags: [lm_sensors, sensors]
-  command: sensors-detect --auto
-  changed_when: true
-  when:
-    - (lm_sensors_install_status.changed | default(false) | bool) or (bundled_packages_changed | default(false) | bool) or (lm_sensors_force_detection | bool)
+  block:
+    - name: Detect the CPU vendor
+      command:
+        argv:
+          - awk
+          - "-F:"
+          - '/^vendor_id/ { gsub(/^[ \t]+/, "", $2); print $2; exit }'
+          - /proc/cpuinfo
+      register: lm_sensors_cpu_vendor
+      changed_when: false
+      failed_when: false
+
+    - name: Select the CPU hwmon module
+      set_fact:
+        lm_sensors_hwmon_module: "{{ {'GenuineIntel': 'coretemp', 'AuthenticAMD': 'k10temp', 'HygonGenuine': 'k10temp'}.get(lm_sensors_cpu_vendor.stdout | default('') | trim, '') }}"
+      changed_when: false
+
+    - name: Load the CPU hwmon module at boot
+      copy:
+        dest: /etc/modules-load.d/lm-sensors-hwmon.conf
+        content: "{{ lm_sensors_hwmon_module }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+      when: lm_sensors_hwmon_module | length > 0
+
+    - name: Load the CPU hwmon module
+      command:
+        argv:
+          - modprobe
+          - "{{ lm_sensors_hwmon_module }}"
+      when: lm_sensors_hwmon_module | length > 0
+      failed_when: false
+      changed_when: false
 
 - name: Configure lm-sensors
   tags: [lm_sensors, sensors]
