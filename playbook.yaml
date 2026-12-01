@@ -12,6 +12,7 @@
     telegraf_agent_package_state: latest
     # Optional collectors are installed best-effort and enabled only after probing.
     monitor_agent_install_ext_packages: true
+    telegraf_processors: "{{ cloudpods_telegraf_processors }}"
 
   tasks:
     - name: Load shared Cloudpods Telegraf configuration
